@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}Личный кабинет — {{ SITE_NAME }}{% endblock %}
+
+{% block content %}
+<div class="page-wrap" style="max-width:640px;">
+  <div class="page-head">
+    <div class="eyebrow">Личный кабинет</div>
+    <h1>{{ request.user.username }}</h1>
+    <p>Роль: <b>{{ profile.role_display }}</b></p>
+  </div>
+
+  <div class="card bevel-sm" style="padding:24px;">
+    <table class="mono" style="width:100%; border-collapse:collapse;">
+      <tr><td style="padding:8px 0; color:var(--text-muted); width:40%;">E-mail</td><td style="padding:8px 0;">{{ request.user.email|default:"—" }}</td></tr>
+      <tr><td style="padding:8px 0; color:var(--text-muted);">Компания</td><td style="padding:8px 0;">{{ profile.company|default:"—" }}</td></tr>
+      <tr><td style="padding:8px 0; color:var(--text-muted);">Телефон</td><td style="padding:8px 0;">{{ profile.phone|default:"—" }}</td></tr>
+      <tr><td style="padding:8px 0; color:var(--text-muted);">Зарегистрирован</td><td style="padding:8px 0;">{{ profile.created_at|date:"d.m.Y" }}</td></tr>
+    </table>
+  </div>
+
+  {% if request.user.is_staff %}
+    <div style="margin-top:24px;">
+      <a href="{% url 'catalog:catalog_list' %}" class="btn wave-hover">Перейти к управлению каталогом →</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ SITE_NAME }} — промышленная робототехника{% endblock %}
+{% block nav_home %}current{% endblock %}
+
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/home.css' %}">{% endblock %}
+
+{% block content %}
+
+<section class="hero" id="top">
+  <div class="hex-field"></div>
+  <div class="hero-inner">
+    <div class="eyebrow">Промышленная робототехника · 2026</div>
+    <h1>Проектируем и собираем роботов,<br>которые держат производство.</h1>
+    <p>{{ SITE_NAME }} разрабатывает промышленных и мобильных роботов под конкретную задачу заказчика: от сварочных манипуляторов до автономных инспекционных платформ.</p>
+    <div class="hero-actions">
+      <a href="#products" class="btn wave-hover">Смотреть продукцию →</a>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="about">
+  <div class="about-grid">
+    <div>
+      <span class="tag">О предприятии</span>
+      <h2 style="margin-bottom:18px;">Инженерия, которая работает в три смены</h2>
+      <p>Мы проектируем, производим и сопровождаем промышленных роботов полного цикла — от механики и электроники до систем управления. Каждая модель дорабатывается под условия конкретного цеха: линию, температуру, нагрузку, такт.</p>
+      <p>Собственное конструкторское бюро, испытательный полигон и сервисная служба позволяют вести проект от технического задания до пусконаладки на объекте заказчика.</p>
+    </div>
+    <div class="stat-list">
+      <div class="stat"><b>18</b><span>сотрудников высшей квалификации</span></div>
+      <div class="stat"><b>4</b><span>линейки серийных моделей</span></div>
+      <div class="stat"><b>60+</b><span>внедрений на производствах РФ</span></div>
+      <div class="stat"><b>24/7</b><span>сервисная поддержка</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="partners">
+  <div class="section-head">
+    <div>
+      <span class="tag">Сотрудничество</span>
+      <h2>Наши партнеры</h2>
+    </div>
+    <p>Компании, которые уже доверили нам автоматизацию своих производственных процессов.<br>Мы гордимся долгосрочным сотрудничеством с лидерами отрасли.</p>
+  </div>
+  <div class="partners-grid">
+    {% for partner in partners %}
+      <div class="partner-card wave-hover partner-{{ partner.position }}">
+        <div class="p-name">{{ partner.name }}</div>
+        <div class="p-desc">{{ partner.description }}</div>
+      </div>
+    {% empty %}
+      <p style="color:var(--text-muted); grid-column:1/-1;">
+        Партнёры пока не добавлены. Загрузите демо-данные командой <code>python manage.py seed_partners</code>.
+      </p>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="block" id="products">
+  <div class="section-head">
+    <div>
+      <span class="tag">Наша продукция</span>
+      <h2>Модельный ряд</h2>
+    </div>
+    <p>Карточки моделей, фото и характеристики.</p>
+  </div>
+
+  <div class="products-grid">
+    {% for product in products %}
+      <div class="card bevel-sm">
+        <div class="card-media">
+          {% if product.image %}
+            <img src="{{ product.image }}" alt="{{ product.name }}">
+          {% else %}
+            ФОТО МОДЕЛИ<br>(добавит модератор)
+          {% endif %}
+        </div>
+        <div class="card-body">
+          <div class="card-code mono">{{ product.code }}</div>
+          <h3>{{ product.name }}</h3>
+          <p>{{ product.description }}</p>
+          <a class="card-open wave-hover" href="{% url 'catalog:product_detail' product.pk %}">Подробнее о модели →</a>
+        </div>
+      </div>
+    {% empty %}
+      <p style="color:var(--text-muted); grid-column:1/-1;">
+        Каталог пока пуст. Загрузите демо-данные командой <code>python manage.py seed_catalog</code>
+        или добавьте модель через <a href="{% url 'catalog:catalog_list' %}" style="text-decoration:underline;">каталог продукции</a>.
+      </p>
+    {% endfor %}
+  </div>
+  <div class="catalog-cta">
+    <a href="{% url 'catalog:catalog_list' %}" class="btn ghost wave-hover">Открыть полный каталог →</a>
+  </div>
+</section>
+
+<section class="block" id="contacts">
+  <div class="section-head">
+    <div>
+      <span class="tag">Контакты</span>
+      <h2>Обсудить проект</h2>
+    </div>
+  </div>
+
+  <div class="contact-grid">
+    <div>
+      <p>Оставьте заявку на консультацию по подбору модели — наш инженер свяжется с вами для уточнения задачи и подбора подходящего решения.</p>
+      <div class="stat-list" style="margin-top:24px;">
+        <div class="stat"><b>—</b><span>телефон отдела продаж</span></div>
+        <div class="stat"><b>—</b><span>e-mail для заявок</span></div>
+      </div>
+    </div>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      <input type="hidden" name="contact_submit" value="1">
+      {% for field in contact_form %}
+        <div class="field">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {{ field.errors }}
+        </div>
+      {% endfor %}
+      <button type="submit" class="btn wave-hover" style="width:100%; justify-content:center;">Отправить заявку</button>
+    </form>
+  </div>
+</section>
+
+{% endblock %}

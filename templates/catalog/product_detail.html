@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ product.name }} — Каталог — {{ SITE_NAME }}{% endblock %}
+{% block nav_catalog %}current{% endblock %}
+
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/catalog.css' %}">{% endblock %}
+
+{% block content %}
+<div class="page-wrap" style="max-width:760px;">
+  <a href="{% url 'catalog:catalog_list' %}" class="back-link">← Вернуться в каталог</a>
+
+  <div class="card bevel-sm" style="margin-top:24px;">
+    <div class="card-media" style="height:220px;">
+      {% if product.image %}
+        <img src="{{ product.image }}" alt="{{ product.name }}">
+      {% else %}
+        ФОТО МОДЕЛИ
+      {% endif %}
+    </div>
+    <div class="card-body">
+      <div class="card-code mono">{{ product.code }}</div>
+      <h1 style="font-size:26px;">{{ product.name }}</h1>
+      <p style="color:var(--text-muted); font-size:14.5px;">{{ product.description }}</p>
+      <table class="specs-table">
+        {% for spec in product.specs.all %}
+          <tr><td>{{ spec.label }}</td><td>{{ spec.value }}</td></tr>
+        {% endfor %}
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

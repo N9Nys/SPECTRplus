@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}Регистрация — {{ SITE_NAME }}{% endblock %}
+
+{% block content %}
+<div class="page-wrap" style="max-width:480px;">
+  <div class="page-head">
+    <div class="eyebrow">Личный кабинет</div>
+    <h1>Регистрация</h1>
+    <p>Создайте аккаунт клиента, чтобы отслеживать заявки и получить доступ к личному кабинету.</p>
+  </div>
+
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% for field in form %}
+      <div class="field">
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {{ field.errors }}
+        {% if field.help_text %}<div class="hint">{{ field.help_text }}</div>{% endif %}
+      </div>
+    {% endfor %}
+    <button type="submit" class="btn wave-hover" style="width:100%; justify-content:center;">Зарегистрироваться</button>
+  </form>
+  <p class="hint">Уже есть аккаунт? <a href="{% url 'accounts:login' %}" style="color:var(--primary-dark); font-weight:600;">Войдите здесь</a>.</p>
+</div>
+{% endblock %}

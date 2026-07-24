@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Каталог продукции — {{ SITE_NAME }}{% endblock %}
+{% block nav_catalog %}current{% endblock %}
+
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/catalog.css' %}">{% endblock %}
+
+{% block content %}
+<div class="page-wrap">
+  <div class="page-head">
+    <div class="eyebrow">Каталог продукции</div>
+    <h1>Полный модельный ряд {{ SITE_NAME }}</h1>
+    <p>Все модели промышленных и мобильных роботов с фото, кодом модели и техническими характеристиками.
+      {% if is_moderator %}Вы вошли как модератор — доступно добавление, редактирование и удаление карточек.{% endif %}</p>
+    <a href="{% url 'core:home' %}" class="back-link">← Вернуться на главную</a>
+  </div>
+
+  {% if is_moderator %}
+    <div class="mod-banner">
+      <span>Режим модератора: доступно добавление, редактирование и удаление моделей каталога.</span>
+      <b class="mono">MOD ACCESS</b>
+    </div>
+  {% endif %}
+
+  <div class="toolbar">
+    <form class="search-box" method="get">
+      <span>🔍</span>
+      <input type="text" name="q" value="{{ query }}" placeholder="Поиск по названию или коду модели..." onchange="this.form.submit()">
+    </form>
+    {% if not is_moderator %}
+      <a href="{% url 'accounts:login' %}" class="btn ghost small wave-hover">Вход модератора</a>
+    {% endif %}
+  </div>
+
+  <div class="products-grid">
+    {% for product in products %}
+      <div class="card bevel-sm">
+        {% if is_moderator %}
+          <div class="mod-controls">
+            <a title="Редактировать" class="wave-hover" href="{% url 'catalog:product_edit' product.pk %}">✎</a>
+            <form method="post" action="{% url 'catalog:product_delete' product.pk %}" onsubmit="return confirm('Удалить эту модель из каталога?');">
+              {% csrf_token %}
+              <button type="submit" title="Удалить" class="del wave-hover">✕</button>
+            </form>
+          </div>
+        {% endif %}
+        <div class="card-media">
+          {% if product.image %}
+            <img src="{{ product.image }}" alt="{{ product.name }}">
+          {% else %}
+            ФОТО МОДЕЛИ<br>(добавит модератор)
+          {% endif %}
+        </div>
+        <div class="card-body">
+          <div class="card-code mono">{{ product.code }}</div>
+          <h3>{{ product.name }}</h3>
+          <p>{{ product.description }}</p>
+          <a class="card-open wave-hover" href="{% url 'catalog:product_detail' product.pk %}">Подробнее о модели →</a>
+        </div>
+      </div>
+    {% empty %}
+      <div class="empty-state">
+        {% if query %}Ничего не найдено по запросу «{{ query }}».{% else %}Каталог пока пуст.{% endif %}
+      </div>
+    {% endfor %}
+
+    {% if is_moderator %}
+      <a href="{% url 'catalog:product_create' %}" class="card-add wave-hover">
+        <span style="font-size:28px; line-height:1;">+</span><span>Добавить модель</span>
+      </a>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

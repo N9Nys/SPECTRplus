@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}Вход в систему — {{ SITE_NAME }}{% endblock %}
+
+{% block content %}
+<div class="page-wrap" style="max-width:440px;">
+  <div class="page-head">
+    <div class="eyebrow">Личный кабинет</div>
+    <h1>Вход в систему</h1>
+  </div>
+
+  {% if form.errors %}
+    <div class="error-msg">Неверный логин или пароль.</div>
+  {% endif %}
+
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% for field in form %}
+      <div class="field">
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+      </div>
+    {% endfor %}
+    <button type="submit" class="btn wave-hover" style="width:100%; justify-content:center;">Войти</button>
+  </form>
+  <p class="hint">Нет аккаунта? <a href="{% url 'accounts:register' %}" style="color:var(--primary-dark); font-weight:600;">Зарегистрируйтесь здесь</a>.</p>
+  <p class="hint">Чтобы получить права модератора, обратитесь к администратору сайта — роль назначается через Django-админку (<code>is_staff</code>).</p>
+</div>
+{% endblock %}

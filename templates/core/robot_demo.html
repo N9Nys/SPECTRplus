@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Симулятор программирования робота — {{ SITE_NAME }}{% endblock %}
+{% block nav_demo %}current{% endblock %}
+
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/robot-demo.css' %}">{% endblock %}
+
+{% block content %}
+<div class="page-wrap">
+  <div class="page-head">
+    <div class="eyebrow">Демонстрация · программирование роботов</div>
+    <h1>Модель программирования робота-доставщика</h1>
+    <p>Соберите последовательность команд — «вперёд», «налево», «направо» — и запустите её, чтобы робот подобрал груз и доставил его до финиша. Интерактивная модель показывает базовый принцип программирования промышленных роботов: планирование маршрута через последовательность простых команд.</p>
+    <a href="{% url 'core:home' %}" class="back-link">← Вернуться на главную</a>
+  </div>
+
+  <div class="simulator">
+    <!-- КАРТА -->
+    <div class="map-area">
+      <div class="map-title">🤖 Робот-доставщик · симулятор</div>
+      <div class="map-container" id="map-container">
+        <div class="map-grid" id="map-grid"></div>
+        <div class="robot" id="robot">🤖</div>
+      </div>
+    </div>
+
+    <!-- ПАНЕЛЬ УПРАВЛЕНИЯ -->
+    <div class="control-panel">
+      <div class="panel-section">
+        <div class="panel-label">Уровень</div>
+        <div class="level-selector">
+          <button class="level-btn active wave-hover" data-level="1" onclick="setLevel(1)">1</button>
+          <button class="level-btn wave-hover" data-level="2" onclick="setLevel(2)">2</button>
+          <button class="level-btn wave-hover" data-level="3" onclick="setLevel(3)">3</button>
+        </div>
+      </div>
+
+      <div class="panel-section">
+        <div class="panel-label">Добавить команду</div>
+        <div class="cmd-buttons">
+          <button class="cmd-btn wave-hover" onclick="addCommand('forward')" id="btn-fwd">
+            <span class="icon">⬆</span><span>вперёд</span>
+          </button>
+          <button class="cmd-btn wave-hover" onclick="addCommand('left')" id="btn-left">
+            <span class="icon">↺</span><span>налево</span>
+          </button>
+          <button class="cmd-btn wave-hover" onclick="addCommand('right')" id="btn-right">
+            <span class="icon">↻</span><span>направо</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="panel-section">
+        <div class="panel-label">Программа</div>
+        <div class="command-queue empty" id="command-queue"></div>
+      </div>
+
+      <div class="action-buttons">
+        <button class="action-btn run wave-hover" onclick="runProgram()" id="btn-run">▶ Выполнить</button>
+        <button class="action-btn reset wave-hover" onclick="resetLevel()">↺</button>
+      </div>
+
+      <div class="panel-section">
+        <div class="panel-label">Статус</div>
+        <div class="status-grid">
+          <div class="status-item" id="stat-pos">
+            <span>📍</span><span class="label">поз.</span>
+            <span class="value" id="stat-pos-val">0,0</span>
+          </div>
+          <div class="status-item" id="stat-dir">
+            <span>🧭</span><span class="label">напр.</span>
+            <span class="value" id="stat-dir-val">↑</span>
+          </div>
+          <div class="status-item" id="stat-cargo">
+            <span>📦</span><span class="label">груз</span>
+            <span class="value" id="stat-cargo-val">нет</span>
+          </div>
+          <div class="status-item" id="stat-status">
+            <span>⚡</span><span class="label">статус</span>
+            <span class="value" id="stat-status-val">готов</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-section">
+        <div class="panel-label">💬 логи команд</div>
+        <div class="log-area" id="log-area">
+          <p class="log-line info">Система инициализирована. Готов к работе.</p>
+        </div>
+      </div>
+
+      <div class="keyboard-hint">
+        ⌨ Клавиатура: <span class="kbd">↑</span> <span class="kbd">←</span> <span class="kbd">→</span> — команды, <span class="kbd">Enter</span> — запуск, <span class="kbd">Backspace</span> — удалить, <span class="kbd">Esc</span> — сброс.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- МОДАЛКА УСПЕХА -->
+<div class="success-banner" id="success-banner">
+  <h3>🎉 Миссия выполнена!</h3>
+  <p id="success-msg">Груз доставлен успешно.</p>
+  <button class="btn-next wave-hover" onclick="nextLevel()">Следующий уровень →</button>
+</div>
+{% endblock %}
+
+{% block extra_js %}<script src="{% static 'js/robot-demo.js' %}"></script>{% endblock %}

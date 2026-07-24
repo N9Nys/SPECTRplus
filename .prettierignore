@@ -1,0 +1,7 @@
+staticfiles/
+media/
+db.sqlite3
+*.min.js
+# Django-шаблоны используют теги {% %} / {{ }}, которые Prettier не понимает —
+# для форматирования .html в templates/ используйте djlint (pip install djlint).
+templates/

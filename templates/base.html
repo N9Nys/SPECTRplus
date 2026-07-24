@@ -1,0 +1,100 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru" data-theme="system">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}{{ SITE_NAME }} — промышленная робототехника{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'css/base.css' %}">
+{% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<button class="hamburger" id="hamburger-btn" onclick="toggleMenu()">
+  <span></span><span></span><span></span>
+</button>
+<div class="menu-overlay" id="menu-overlay" onclick="toggleMenu()"></div>
+<aside class="side-menu" id="side-menu">
+  <div class="brand">
+    <div class="logo-slot">ЛОГО<br>СЮДА</div>
+    <div class="brand-name display" style="font-size:18px;"><b style="color:var(--primary-dark)">СПЕКТР</b>ПЛЮС</div>
+  </div>
+  <nav>
+    <a href="{% url 'core:home' %}#top" class="{% block nav_home %}{% endblock %}">Главная</a>
+    <a href="{% url 'core:home' %}#about">О предприятии</a>
+    <a href="{% url 'core:home' %}#partners">Партнеры</a>
+    <a href="{% url 'core:home' %}#products">Продукция</a>
+    <a href="{% url 'catalog:catalog_list' %}" class="{% block nav_catalog %}{% endblock %}">Каталог продукции</a>
+    <a href="{% url 'core:home' %}#contacts">Контакты</a>
+    <a href="{% url 'core:robot_demo' %}" class="{% block nav_demo %}{% endblock %}">Демонстрация модели программирования роботов</a>
+  </nav>
+
+  {% if user.is_authenticated %}
+    <div>
+      <div style="font-size:13px; color:var(--text-muted); margin-bottom:8px;">Вы вошли как:</div>
+      <div class="mono" style="font-weight:600; margin-bottom:4px;">{{ user.username }}</div>
+      <div style="font-size:12px; color:var(--text-muted); margin-bottom:12px;">
+        {% if user.is_staff %}Модератор{% else %}Клиент{% endif %}
+      </div>
+      <a class="btn wave-hover" style="width:100%; justify-content:center; box-sizing:border-box;" href="{% url 'accounts:profile' %}">Мой кабинет</a>
+      <form method="post" action="{% url 'accounts:logout' %}" style="margin-top:8px;">
+        {% csrf_token %}
+        <button type="submit" class="btn ghost wave-hover" style="width:100%; justify-content:center; font-size:13px;">Выйти</button>
+      </form>
+    </div>
+  {% else %}
+    <div>
+      <a class="btn wave-hover" style="width:100%; justify-content:center; box-sizing:border-box;" href="{% url 'accounts:login' %}">Вход в систему</a>
+      <a class="btn ghost wave-hover" style="width:100%; justify-content:center; font-size:13px; margin-top:8px; box-sizing:border-box;" href="{% url 'accounts:register' %}">Регистрация</a>
+    </div>
+  {% endif %}
+
+  <div class="theme-switcher">
+    <button class="theme-btn wave-hover" onclick="setTheme('light')" id="theme-light">Светлая</button>
+    <button class="theme-btn wave-hover" onclick="setTheme('dark')" id="theme-dark">Темная</button>
+    <button class="theme-btn wave-hover" onclick="setTheme('system')" id="theme-system">Системная</button>
+  </div>
+</aside>
+
+{% if messages %}
+  <ul class="messages" style="max-width:1180px; margin:100px auto 0; padding:0 32px;">
+    {% for message in messages %}
+      <li class="{{ message.tags }}">{{ message }}</li>
+    {% endfor %}
+  </ul>
+{% endif %}
+
+{% block content %}{% endblock %}
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <div class="brand-name display" style="color:var(--bg); margin-bottom:10px;"><b style="color:var(--accent);">СПЕКТР</b>ПЛЮС</div>
+      <p>Предприятие полного цикла по разработке и производству промышленных роботов.</p>
+    </div>
+    <div class="footer-cols">
+      <div class="footer-col">
+        <h4>Разделы</h4>
+        <a href="{% url 'core:home' %}#top">Главная</a>
+        <a href="{% url 'catalog:catalog_list' %}">Каталог</a>
+        <a href="{% url 'core:home' %}#contacts">Контакты</a>
+      </div>
+      <div class="footer-col">
+        <h4>Доступ</h4>
+        <a href="{% url 'accounts:login' %}">Вход в систему</a>
+        <a href="{% url 'accounts:register' %}">Регистрация</a>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 {{ SITE_NAME }}. Все права защищены.</span>
+    <span>Место под логотип и реквизиты — обновится после получения материалов.</span>
+  </div>
+</footer>
+
+<script src="{% static 'js/base.js' %}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>
